@@ -1,0 +1,39 @@
+@model DetalleCaloriasViewModel
+@{
+    ViewData["Title"] = "Tu objetivo diario";
+    ViewData["PageTitle"] = "Detalles de Calorías";
+    ViewData["MostrarVolver"] = true;
+}
+
+<div class="page-content">
+    <div class="card center-text">
+        <h3 class="card-title">Tu objetivo diario</h3>
+        <div class="ring large" style="--pct:@Model.PorcentajeCompletado">
+            <span>@Model.PorcentajeCompletado%</span>
+        </div>
+        <p><strong>Completo</strong></p>
+    </div>
+
+    <div class="list-card">
+        <h4 class="list-title">Detalles</h4>
+        <div class="list-row">
+            <span>Consumido</span>
+            <span>@Model.CaloriasConsumidas.ToString("N0") kcal</span>
+        </div>
+        <div class="list-row">
+            <span>Objetivo diario</span>
+            <span>@Model.CaloriasObjetivo.ToString("N0") kcal</span>
+        </div>
+        <div class="list-row">
+            <span>Restante</span>
+            <span>@Model.CaloriasRestantes.ToString("N0") kcal</span>
+        </div>
+    </div>
+
+    <div class="tip-box">
+        <strong>Consejo del día</strong>
+        <p>@Model.ConsejoDelDia</p>
+    </div>
+
+    <a asp-controller="Home" asp-action="Index" class="btn-primary full">Entendido</a>
+</div>

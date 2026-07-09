@@ -1,0 +1,112 @@
+@model PlanAlimenticio
+@{
+    ViewData["Title"] = "Plan Alimenticio";
+    ViewData["PageTitle"] = "Plan Alimenticio";
+    DateTime fecha = (DateTime)ViewBag.Fecha;
+    var alimentos = (List<Alimento>)ViewBag.Alimentos;
+    var favoritoIds = (List<int>)ViewBag.FavoritoIds;
+    var busqueda = ViewBag.Busqueda as string;
+    var filtro = ViewBag.Filtro as string ?? "Recientes";
+    var returnUrl = Context.Request.Path + "?fecha=" + fecha.ToString("yyyy-MM-dd") + "&filtro=" + filtro;
+}
+
+<div class="split-view">
+    <!-- Panel Izquierdo: Plan del día -->
+    <div class="split-left">
+        <div class="date-selector">
+            <a asp-action="Index" asp-route-fecha="@fecha.AddDays(-1).ToString("yyyy-MM-dd")" asp-route-filtro="@filtro" class="icon-btn-dark">&#8249;</a>
+            <span>@fecha.ToString("dddd, d 'de' MMMM yyyy", new System.Globalization.CultureInfo("es-ES"))</span>
+            <a asp-action="Index" asp-route-fecha="@fecha.AddDays(1).ToString("yyyy-MM-dd")" asp-route-filtro="@filtro" class="icon-btn-dark">&#8250;</a>
+        </div>
+
+        @{
+            var tipos = new[] { TipoComida.Desayuno, TipoComida.Almuerzo, TipoComida.Cena };
+            var horasDefault = new Dictionary<TipoComida, string> { { TipoComida.Desayuno, "07:00 AM" }, { TipoComida.Almuerzo, "01:00 PM" }, { TipoComida.Cena, "07:00 PM" } };
+        }
+
+        @foreach (var tipo in tipos)
+        {
+            var comida = Model.Comidas.FirstOrDefault(c => c.Tipo == tipo);
+            <div class="meal-card">
+                <div class="meal-card-header">
+                    <strong>@tipo</strong>
+                    <span class="muted">@(comida != null ? comida.Hora.ToString(@"hh\:mm") : horasDefault[tipo])</span>
+                </div>
+                <div class="meal-card-body">
+                    <div class="meal-thumb"></div>
+                    <div>
+                        <p>@(comida?.Descripcion ?? "Sin definir")</p>
+                        <span class="muted">@(comida?.Calorias ?? 0) kcal</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <a asp-action="Editar" asp-route-fecha="@fecha.ToString("yyyy-MM-dd")" class="btn-primary full">Editar Plan</a>
+    </div>
+
+    <!-- Panel Derecho: Buscador y Registro de Alimentos -->
+    <div class="split-right">
+        <h3 class="card-title">Registrar Alimento</h3>
+
+        <form asp-action="Index" method="get" class="search-form">
+            <input type="hidden" name="fecha" value="@fecha.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="filtro" value="@filtro" />
+            <div class="input-pill">
+                <span class="input-icon">&#128269;</span>
+                <input type="text" name="busqueda" class="pill-input" placeholder="Buscar Alimento" value="@busqueda" />
+            </div>
+        </form>
+
+        <div class="filter-tabs">
+            <a asp-action="Index" asp-route-filtro="Recientes" asp-route-fecha="@fecha.ToString("yyyy-MM-dd")" asp-route-busqueda="@busqueda" class="filter-tab @(filtro == "Recientes" ? "active" : "")">Recientes</a>
+            <a asp-action="Index" asp-route-filtro="Favoritos" asp-route-fecha="@fecha.ToString("yyyy-MM-dd")" asp-route-busqueda="@busqueda" class="filter-tab @(filtro == "Favoritos" ? "active" : "")">Favoritos</a>
+            <a asp-action="Index" asp-route-filtro="MisComidas" asp-route-fecha="@fecha.ToString("yyyy-MM-dd")" asp-route-busqueda="@busqueda" class="filter-tab @(filtro == "MisComidas" ? "active" : "")">Mis comidas</a>
+        </div>
+
+        @if (filtro == "MisComidas")
+        {
+            <a asp-controller="Comida" asp-action="CrearPersonalizado" asp-route-returnUrl="@returnUrl" class="btn-secondary full mis-comidas-btn">+ Crear alimento personalizado</a>
+        }
+
+        <div class="food-list-scroll">
+            @foreach (var alimento in alimentos)
+            {
+                var esFavorito = favoritoIds.Contains(alimento.Id);
+                <div class="food-row">
+                    <div class="food-thumb"></div>
+                    <div class="food-info">
+                        <strong>@alimento.Nombre (@alimento.Porcion)</strong>
+                        <span class="muted">@alimento.Calorias kcal + @alimento.Carbohidratos.ToString("N0")g carbohidratos</span>
+                    </div>
+
+                    <form asp-controller="Comida" asp-action="@(esFavorito ? "QuitarFavorito" : "AgregarFavorito")" method="post">
+                        <input type="hidden" name="alimentoId" value="@alimento.Id" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="star-btn @(esFavorito ? "active" : "")" title="@(esFavorito ? "Quitar de favoritos" : "Agregar a favoritos")">
+                            @(esFavorito ? "★" : "☆")
+                        </button>
+                    </form>
+
+                    <form asp-controller="Comida" asp-action="Agregar" method="post">
+                        <input type="hidden" name="alimentoId" value="@alimento.Id" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="add-btn">+</button>
+                    </form>
+                </div>
+            }
+
+            @if (!alimentos.Any())
+            {
+                <p class="muted center-text">
+                    @(filtro switch
+                    {
+                        "Favoritos" => "Aún no tienes alimentos favoritos.",
+                        "MisComidas" => "Aún no has creado alimentos personalizados.",
+                        _ => "No se encontraron alimentos."
+                    })
+                </p>
+            }
+        </div>
+    </div>
+</div>

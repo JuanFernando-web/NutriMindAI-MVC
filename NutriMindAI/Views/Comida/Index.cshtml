@@ -1,0 +1,86 @@
+@model RegistrarComidaViewModel
+@{
+    ViewData["Title"] = "Registrar Comida";
+    ViewData["PageTitle"] = "Registrar Comida";
+    ViewData["MostrarVolver"] = true;
+}
+
+<div class="page-content">
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert-success">@TempData["Mensaje"]</div>
+    }
+
+    <form asp-action="Index" method="get" class="search-form">
+        <input type="hidden" name="filtro" value="@Model.Filtro" />
+        <div class="input-pill">
+            <span class="input-icon">&#128269;</span>
+            <input type="text" name="busqueda" class="pill-input" placeholder="Buscar Alimento" value="@Model.Busqueda" />
+        </div>
+    </form>
+
+    <div class="filter-tabs">
+        <a asp-action="Index" asp-route-filtro="Recientes" asp-route-busqueda="@Model.Busqueda" class="filter-tab @(Model.Filtro == "Recientes" ? "active" : "")">Recientes</a>
+        <a asp-action="Index" asp-route-filtro="Favoritos" asp-route-busqueda="@Model.Busqueda" class="filter-tab @(Model.Filtro == "Favoritos" ? "active" : "")">Favoritos</a>
+        <a asp-action="Index" asp-route-filtro="MisComidas" asp-route-busqueda="@Model.Busqueda" class="filter-tab @(Model.Filtro == "MisComidas" ? "active" : "")">Mis comidas</a>
+    </div>
+
+    @if (Model.Filtro == "MisComidas")
+    {
+        <a asp-action="CrearPersonalizado" class="btn-secondary full mis-comidas-btn">+ Crear alimento personalizado</a>
+    }
+
+    @foreach (var item in Model.Alimentos)
+    {
+        var alimento = item.Alimento;
+        <div class="food-row">
+            <div class="food-thumb"></div>
+            <div class="food-info">
+                <strong>@alimento.Nombre (@alimento.Porcion)</strong>
+                <span class="muted">@alimento.Calorias kcal + @alimento.Carbohidratos.ToString("N0")g carbohidratos</span>
+            </div>
+
+            <form asp-action="@(item.EsFavorito ? "QuitarFavorito" : "AgregarFavorito")" method="post">
+                <input type="hidden" name="alimentoId" value="@alimento.Id" />
+                <input type="hidden" name="filtro" value="@Model.Filtro" />
+                <input type="hidden" name="busqueda" value="@Model.Busqueda" />
+                <button type="submit" class="star-btn @(item.EsFavorito ? "active" : "")" title="@(item.EsFavorito ? "Quitar de favoritos" : "Agregar a favoritos")">
+                    @(item.EsFavorito ? "★" : "☆")
+                </button>
+            </form>
+
+            @if (Model.Filtro == "MisComidas" && alimento.UsuarioId != null)
+            {
+                <form asp-action="EliminarPersonalizado" method="post" onsubmit="return confirm('¿Eliminar este alimento personalizado?');">
+                    <input type="hidden" name="alimentoId" value="@alimento.Id" />
+                    <button type="submit" class="delete-btn" title="Eliminar">&#128465;</button>
+                </form>
+            }
+
+            <form asp-action="Agregar" method="post">
+                <input type="hidden" name="alimentoId" value="@alimento.Id" />
+                <button type="submit" class="add-btn">+</button>
+            </form>
+        </div>
+    }
+
+    @if (!Model.Alimentos.Any())
+    {
+        <p class="muted center-text">
+            @(Model.Filtro switch
+            {
+                "Favoritos" => "Aún no tienes alimentos favoritos. Toca la estrella ☆ para agregar uno.",
+                "MisComidas" => "Aún no has creado alimentos personalizados.",
+                _ => "No se encontraron alimentos."
+            })
+        </p>
+    }
+
+    <form asp-action="Confirmar" method="post" class="total-bar">
+        <div>
+            <strong>Total: @Model.TotalCalorias kcal</strong>
+            <div class="muted small">Carb: @Model.TotalCarbohidratos.ToString("N0")g + Prot: @Model.TotalProteinas.ToString("N0")g + Grasas: @Model.TotalGrasas.ToString("N0")g</div>
+        </div>
+        <button type="submit" class="check-btn">&#10003;</button>
+    </form>
+</div>

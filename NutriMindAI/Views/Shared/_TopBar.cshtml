@@ -1,0 +1,25 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var titulo = ViewData["PageTitle"] as string ?? ViewData["Title"] as string ?? "Inicio";
+    var mostrarVolver = ViewData["MostrarVolver"] as bool? ?? false;
+    var usuarioActual = await UserManager.GetUserAsync(User);
+    var nombre = string.IsNullOrWhiteSpace(usuarioActual?.Nombre) ? "Usuario" : usuarioActual!.Nombre;
+}
+<header class="topbar">
+    <div class="topbar-left">
+        @if (mostrarVolver)
+        {
+            <a href="javascript:history.back()" class="topbar-back">&#8249;</a>
+        }
+        <h1>@titulo</h1>
+    </div>
+    <div class="topbar-right">
+        <div class="topbar-greeting">
+            <strong>Hola, @nombre!</strong>
+            <span>Vamos por un día más saludable</span>
+        </div>
+        <button class="icon-btn-light" title="Notificaciones">&#128276;</button>
+        <a asp-controller="Perfil" asp-action="Index" class="topbar-avatar"></a>
+    </div>
+</header>

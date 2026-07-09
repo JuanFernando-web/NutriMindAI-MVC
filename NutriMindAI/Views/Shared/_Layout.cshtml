@@ -1,0 +1,37 @@
+@{
+    var ocultarNav = ViewData["OcultarNav"] as bool? ?? false;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NutriMind AI</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (!ocultarNav && User.Identity?.IsAuthenticated == true)
+    {
+        <div class="layout-shell">
+            <partial name="_Sidebar" />
+
+            <div class="main-area">
+                <partial name="_TopBar" />
+
+                <main class="content-area">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+
+        <partial name="_BottomNav" />
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

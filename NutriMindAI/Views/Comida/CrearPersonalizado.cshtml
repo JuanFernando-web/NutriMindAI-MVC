@@ -1,0 +1,42 @@
+@model Alimento
+@{
+    ViewData["Title"] = "Crear Alimento Personalizado";
+    ViewData["PageTitle"] = "Mis Comidas · Nuevo Alimento";
+    ViewData["MostrarVolver"] = true;
+}
+
+<div class="card form-card-wide">
+    <p class="muted">Este alimento solo será visible para ti, en la pestaña "Mis comidas".</p>
+
+    <form asp-action="CrearPersonalizado" method="post">
+        <div asp-validation-summary="All" class="validation-summary"></div>
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+        <label>Nombre</label>
+        <input asp-for="Nombre" class="text-input" placeholder="Ej: Mi batido especial" />
+
+        <label>Porción</label>
+        <input asp-for="Porcion" class="text-input" placeholder="Ej: 1 vaso" />
+
+        <div class="form-grid-2">
+            <div>
+                <label>Calorías (kcal)</label>
+                <input asp-for="Calorias" type="number" class="text-input" />
+            </div>
+            <div>
+                <label>Proteínas (g)</label>
+                <input asp-for="Proteinas" type="number" step="0.1" class="text-input" />
+            </div>
+            <div>
+                <label>Carbohidratos (g)</label>
+                <input asp-for="Carbohidratos" type="number" step="0.1" class="text-input" />
+            </div>
+            <div>
+                <label>Grasas (g)</label>
+                <input asp-for="Grasas" type="number" step="0.1" class="text-input" />
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary full">Guardar en Mis comidas</button>
+    </form>
+</div>

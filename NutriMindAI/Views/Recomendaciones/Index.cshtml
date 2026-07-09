@@ -1,0 +1,35 @@
+@model List<Recomendacion>
+@{
+    ViewData["Title"] = "Recomendaciones IA";
+    ViewData["PageTitle"] = "Recomendaciones IA";
+    ViewData["MostrarVolver"] = true;
+}
+
+<div class="page-content">
+    <div class="ai-box">
+        <span class="ai-avatar">&#129302;</span>
+        <div>
+            <strong>Recomendaciones IA</strong>
+            <p>Hoy te recomendamos aumentar tu consumo de proteínas para alcanzar tu objetivo.</p>
+        </div>
+    </div>
+
+    <h3 class="section-title">Sugerencias para ti</h3>
+
+    @foreach (var rec in Model)
+    {
+        <div class="food-row">
+            <div class="food-thumb"></div>
+            <div class="food-info">
+                <strong>@rec.Titulo</strong>
+                <span class="muted">@rec.Descripcion</span>
+                <span class="muted">@rec.Calorias kcal</span>
+            </div>
+            <span class="chevron">&#8250;</span>
+        </div>
+    }
+
+    <form asp-action="Aplicar" method="post">
+        <button type="submit" class="btn-primary full">Aplicar recomendación</button>
+    </form>
+</div>

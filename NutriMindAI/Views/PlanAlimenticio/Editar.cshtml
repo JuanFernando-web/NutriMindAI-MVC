@@ -1,0 +1,32 @@
+@model PlanAlimenticio
+@{
+    ViewData["Title"] = "Editar Plan";
+    ViewData["PageTitle"] = "Editar Plan Alimenticio";
+    ViewData["MostrarVolver"] = true;
+    var tipos = new[] { TipoComida.Desayuno, TipoComida.Almuerzo, TipoComida.Cena };
+}
+
+<div class="page-content">
+    @foreach (var tipo in tipos)
+    {
+        var comida = Model.Comidas.FirstOrDefault(c => c.Tipo == tipo);
+        <form asp-action="GuardarComida" method="post" class="card form-card">
+            <h4 class="list-title">@tipo</h4>
+            <input type="hidden" name="planAlimenticioId" value="@Model.Id" />
+            <input type="hidden" name="tipo" value="@tipo" />
+
+            <label>Descripción</label>
+            <input type="text" name="descripcion" class="text-input" value="@(comida?.Descripcion)" placeholder="Ej: Avena con frutas" required />
+
+            <label>Hora</label>
+            <input type="time" name="hora" class="text-input" value="@(comida != null ? comida.Hora.ToString(@"hh\:mm") : "")" required />
+
+            <label>Calorías (kcal)</label>
+            <input type="number" name="calorias" class="text-input" value="@(comida?.Calorias ?? 0)" min="0" required />
+
+            <button type="submit" class="btn-primary full small-btn">Guardar @tipo</button>
+        </form>
+    }
+
+    <a asp-action="Index" asp-route-fecha="@Model.Fecha.ToString("yyyy-MM-dd")" class="btn-secondary full">Volver al Plan</a>
+</div>

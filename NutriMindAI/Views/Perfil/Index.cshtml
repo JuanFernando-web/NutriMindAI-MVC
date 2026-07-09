@@ -1,0 +1,96 @@
+@model PerfilViewModel
+@{
+    ViewData["Title"] = "Mi Perfil";
+    ViewData["PageTitle"] = "Mi Perfil";
+}
+
+<div class="perfil-grid">
+    <!-- Tarjeta fija de perfil -->
+    <div class="card perfil-card-fija">
+        @if (TempData["Mensaje"] != null)
+        {
+            <div class="alert-success">@TempData["Mensaje"]</div>
+        }
+        <div class="avatar-circle large center-avatar">
+            @if (!string.IsNullOrEmpty(Model.FotoPerfilUrl))
+            {
+                <img src="@Model.FotoPerfilUrl" alt="Foto de perfil" />
+            }
+            <span class="online-dot"></span>
+        </div>
+        <h3 class="center-text">@Model.Nombre</h3>
+        <p class="muted center-text">@Model.Email</p>
+
+        <div class="perfil-mini-stats">
+            <div><strong>@(Model.Edad?.ToString() ?? "-")</strong><span>Edad</span></div>
+            <div><strong>@(Model.AlturaCm?.ToString("N0") ?? "-")</strong><span>Altura (cm)</span></div>
+            <div><strong>@(Model.PesoKg?.ToString("N0") ?? "-")</strong><span>Peso (kg)</span></div>
+        </div>
+
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="btn-danger full">Cerrar Sesion</button>
+        </form>
+    </div>
+
+    <!-- Contenedor de pestañas -->
+    <div class="card perfil-tabs-card">
+        <div class="tabs-header">
+            <button type="button" class="tab-btn active" data-tab="objetivos">Objetivos</button>
+            <button type="button" class="tab-btn" data-tab="notificaciones">Notificaciones y Alertas</button>
+            <button type="button" class="tab-btn" data-tab="seguridad">Seguridad y Cuenta</button>
+        </div>
+
+        <form asp-controller="Perfil" asp-action="Editar" method="post">
+            <input type="hidden" name="Nombre" value="@Model.Nombre" />
+
+            <div class="tab-panel active" id="tab-objetivos">
+                <h4 class="list-title">Información Personal</h4>
+                <div class="list-card flat">
+                    <div class="list-row editable">
+                        <span>&#128197; Edad</span>
+                        <input type="number" name="Edad" value="@Model.Edad" class="inline-input" /> años
+                    </div>
+                    <div class="list-row editable">
+                        <span>&#128207; Altura</span>
+                        <input type="number" name="AlturaCm" value="@Model.AlturaCm" class="inline-input" /> cm
+                    </div>
+                    <div class="list-row editable">
+                        <span>&#9878; Peso</span>
+                        <input type="number" name="PesoKg" value="@Model.PesoKg" class="inline-input" /> kg
+                    </div>
+                    <div class="list-row editable">
+                        <span>&#127919; Objetivo</span>
+                        <select name="Objetivo" class="inline-input">
+                            <option selected="@(Model.Objetivo == "Bajar de peso")">Bajar de peso</option>
+                            <option selected="@(Model.Objetivo == "Mantener peso")">Mantener peso</option>
+                            <option selected="@(Model.Objetivo == "Ganar masa muscular")">Ganar masa muscular</option>
+                        </select>
+                    </div>
+                    <div class="list-row editable">
+                        <span>&#128293; Calorías objetivo diario</span>
+                        <input type="number" name="CaloriasObjetivoDiario" value="@Model.CaloriasObjetivoDiario" class="inline-input" /> kcal
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary full">Guardar Cambios</button>
+            </div>
+
+            <div class="tab-panel" id="tab-notificaciones">
+                <h4 class="list-title">Notificaciones y Alertas</h4>
+                <div class="list-card flat">
+                    <div class="list-row"><span>&#128276; Recordatorios de comida</span> <span class="chevron">&#8250;</span></div>
+                    <div class="list-row"><span>&#128276; Alertas de objetivo diario</span> <span class="chevron">&#8250;</span></div>
+                    <div class="list-row"><span>&#128276; Recomendaciones IA semanales</span> <span class="chevron">&#8250;</span></div>
+                </div>
+            </div>
+
+            <div class="tab-panel" id="tab-seguridad">
+                <h4 class="list-title">Seguridad y Cuenta</h4>
+                <div class="list-card flat">
+                    <div class="list-row"><span>&#128737; Cambiar contraseña</span> <span class="chevron">&#8250;</span></div>
+                    <div class="list-row"><span>&#128272; Verificación en dos pasos</span> <span class="chevron">&#8250;</span></div>
+                    <div class="list-row"><span>&#10067; Ayuda y soporte</span> <span class="chevron">&#8250;</span></div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

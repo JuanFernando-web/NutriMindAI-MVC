@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Bienvenido";
+    ViewData["OcultarNav"] = true;
+}
+
+<div class="split-screen">
+    <div class="split-panel split-panel-brand">
+        <div class="brand-logo">
+            <svg viewBox="0 0 100 100" width="110" height="110">
+                <path d="M50 10 C30 10 15 25 15 45 C15 60 25 70 35 75 L35 90 L65 90 L65 75 C75 70 85 60 85 45 C85 25 70 10 50 10 Z" fill="url(#g1)"/>
+                <defs>
+                    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#2E7D32"/>
+                        <stop offset="50%" stop-color="#4CAF50"/>
+                        <stop offset="50%" stop-color="#1E88E5"/>
+                        <stop offset="100%" stop-color="#1565C0"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <h1 class="brand-title">NutriMind <span class="brand-title-accent">AI</span></h1>
+        <p class="brand-subtitle">Tu aliado para una vida más saludable</p>
+    </div>
+
+    <div class="split-panel split-panel-form">
+        <div class="welcome-message">
+            <h2>BIENVENIDO DE NUEVO</h2>
+            <p>Vamos por un día más de ser saludables</p>
+        </div>
+
+        <div class="welcome-actions">
+            <a asp-controller="Account" asp-action="Login" class="btn-primary">Iniciar Sesión</a>
+            <a asp-controller="Account" asp-action="Register" class="btn-secondary">Crear una cuenta</a>
+        </div>
+    </div>
+</div>

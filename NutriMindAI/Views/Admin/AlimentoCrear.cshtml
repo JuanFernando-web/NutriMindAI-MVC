@@ -1,0 +1,42 @@
+@model Alimento
+@{
+    ViewData["Title"] = "Nuevo Alimento";
+    ViewData["PageTitle"] = "Administración · Nuevo Alimento Global";
+    ViewData["MostrarVolver"] = true;
+}
+
+<div class="card form-card-wide">
+    <form asp-action="AlimentoCrear" method="post">
+        <div asp-validation-summary="All" class="validation-summary"></div>
+
+        <label>Nombre</label>
+        <input asp-for="Nombre" class="text-input" placeholder="Ej: Pechuga de pollo" />
+
+        <label>Porción</label>
+        <input asp-for="Porcion" class="text-input" placeholder="Ej: 100 g / 1 unidad / 1 taza" />
+
+        <div class="form-grid-2">
+            <div>
+                <label>Calorías (kcal)</label>
+                <input asp-for="Calorias" type="number" class="text-input" />
+            </div>
+            <div>
+                <label>Proteínas (g)</label>
+                <input asp-for="Proteinas" type="number" step="0.1" class="text-input" />
+            </div>
+            <div>
+                <label>Carbohidratos (g)</label>
+                <input asp-for="Carbohidratos" type="number" step="0.1" class="text-input" />
+            </div>
+            <div>
+                <label>Grasas (g)</label>
+                <input asp-for="Grasas" type="number" step="0.1" class="text-input" />
+            </div>
+        </div>
+
+        <label>Imagen (URL, opcional)</label>
+        <input asp-for="ImagenUrl" class="text-input" placeholder="https://..." />
+
+        <button type="submit" class="btn-primary full">Guardar en el catálogo global</button>
+    </form>
+</div>

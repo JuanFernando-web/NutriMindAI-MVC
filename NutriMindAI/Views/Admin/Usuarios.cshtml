@@ -1,0 +1,62 @@
+@model List<AdminUsuarioViewModel>
+@{
+    ViewData["Title"] = "Administración de Usuarios";
+    ViewData["PageTitle"] = "Administración · Usuarios";
+    var dash = ViewBag.Dashboard as AdminDashboardViewModel;
+}
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert-success">@TempData["Mensaje"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert-error">@TempData["Error"]</div>
+}
+
+<div class="admin-stats">
+    <div class="card admin-stat"><span class="admin-stat-value">@dash?.TotalUsuarios</span><span class="muted">Usuarios totales</span></div>
+    <div class="card admin-stat"><span class="admin-stat-value">@dash?.UsuariosActivos</span><span class="muted">Cuentas activas</span></div>
+    <div class="card admin-stat"><span class="admin-stat-value">@dash?.TotalAlimentosGlobales</span><span class="muted">Alimentos globales</span></div>
+    <div class="card admin-stat"><span class="admin-stat-value">@dash?.TotalAlimentosPersonalizados</span><span class="muted">Alimentos personalizados</span></div>
+</div>
+
+<div class="admin-tabs">
+    <span class="range-tab active">Usuarios</span>
+    <a asp-controller="Admin" asp-action="Alimentos" class="range-tab">Catálogo de Alimentos</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Registrado</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.Nombre</td>
+                    <td>@u.Email</td>
+                    <td><span class="badge @(u.Rol == "Administrador" ? "badge-blue" : "badge-grey")">@u.Rol</span></td>
+                    <td>@u.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <span class="badge @(u.Activo ? "badge-green" : "badge-red")">@(u.Activo ? "Activo" : "Deshabilitado")</span>
+                    </td>
+                    <td>
+                        <form asp-action="HabilitarDeshabilitarUsuario" method="post">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <button type="submit" class="btn-secondary small-btn">@(u.Activo ? "Deshabilitar" : "Habilitar")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

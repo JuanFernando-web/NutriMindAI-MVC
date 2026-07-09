@@ -1,0 +1,102 @@
+@model ProgresoViewModel
+@{
+    ViewData["Title"] = "Mi Progreso";
+    ViewData["PageTitle"] = "Mi Progreso";
+    var rango = ViewBag.Rango as string ?? "Semana";
+}
+
+<div class="progreso-toolbar">
+    <div class="filter-tabs">
+        <span class="filter-tab active">Recientes</span>
+        <span class="filter-tab">Favoritos</span>
+        <span class="filter-tab">Mis comidas</span>
+    </div>
+    <div class="range-tabs">
+        <a asp-action="Index" asp-route-rango="Semana" class="range-tab @(rango == "Semana" ? "active" : "")">Semana</a>
+        <a asp-action="Index" asp-route-rango="Mes" class="range-tab @(rango == "Mes" ? "active" : "")">Mes</a>
+        <a asp-action="Index" asp-route-rango="Año" class="range-tab @(rango == "Año" ? "active" : "")">Año</a>
+    </div>
+</div>
+
+<div class="progreso-grid">
+    <div class="card progreso-chart-card">
+        <h4 class="list-title">Calorías consumidas</h4>
+        <canvas id="chartCalorias" height="260"></canvas>
+    </div>
+
+    <div class="card progreso-chart-card">
+        <h4 class="list-title">Distribución de macronutrientes</h4>
+        <canvas id="chartMacros" height="220"></canvas>
+        <div class="legend">
+            <div><span class="dot proteinas"></span> Proteínas @Model.PorcentajeProteinas% (@Model.GramosProteinas g)</div>
+            <div><span class="dot carbohidratos"></span> Carbohidratos @Model.PorcentajeCarbohidratos% (@Model.GramosCarbohidratos g)</div>
+            <div><span class="dot grasas"></span> Grasas @Model.PorcentajeGrasas% (@Model.GramosGrasas g)</div>
+        </div>
+    </div>
+</div>
+
+<div class="card streak-card">
+    <div>
+        <strong>Racha actual</strong> &#128293;
+        <p class="muted">@Model.RachaDiasConsecutivos días consecutivos</p>
+    </div>
+    <span class="trophy">&#127942;</span>
+</div>
+
+<div class="card">
+    <h4 class="list-title">Historial de Peso y Altura</h4>
+    @if (Model.HistorialPeso.Any())
+    {
+        <table class="data-table">
+            <thead>
+                <tr><th>Fecha</th><th>Peso (kg)</th><th>Altura (cm)</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.HistorialPeso)
+                {
+                    <tr>
+                        <td>@r.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@r.PesoKg.ToString("N1")</td>
+                        <td>@(r.AlturaCm?.ToString("N0") ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="muted">Aún no hay registros. Actualiza tu peso en <a asp-controller="Perfil" asp-action="Index">Mi Perfil</a> para comenzar tu historial.</p>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script>
+        const dias = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Dias));
+        const calorias = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CaloriasPorDia));
+
+        new Chart(document.getElementById('chartCalorias'), {
+            type: 'bar',
+            data: {
+                labels: dias,
+                datasets: [{ data: calorias, backgroundColor: '#8BC34A', borderRadius: 4 }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        new Chart(document.getElementById('chartMacros'), {
+            type: 'pie',
+            data: {
+                labels: ['Proteínas', 'Carbohidratos', 'Grasas'],
+                datasets: [{
+                    data: [@Model.PorcentajeProteinas, @Model.PorcentajeCarbohidratos, @Model.PorcentajeGrasas],
+                    backgroundColor: ['#8BC34A', '#2196F3', '#F44336']
+                }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+    </script>
+}

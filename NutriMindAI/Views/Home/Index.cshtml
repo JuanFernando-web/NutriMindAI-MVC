@@ -1,0 +1,182 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    ViewData["PageTitle"] = "Inicio";
+}
+
+<div class="dashboard-grid">
+    <!-- Columna Izquierda: Accesos rápidos + Resumen de hoy + vista previa de Progreso -->
+    <div class="dash-col dash-col-left">
+        <div class="card">
+            <h3 class="card-title">Accesorios Rápidos</h3>
+            <div class="quick-actions vertical">
+                <a asp-controller="PlanAlimenticio" asp-action="Index" class="quick-action">
+                    <span class="quick-icon">&#128203;</span>
+                    <span>Plan Alimenticio</span>
+                </a>
+                <a asp-controller="Comida" asp-action="Index" class="quick-action">
+                    <span class="quick-icon">&#128221;</span>
+                    <span>Registrar Comida</span>
+                </a>
+                <a asp-controller="Recomendaciones" asp-action="Index" class="quick-action">
+                    <span class="quick-icon">&#11088;</span>
+                    <span>Recomendaciones IA</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">Resumen de Hoy</h3>
+            <div class="macro-summary">
+                <div class="macro-card">
+                    <span class="macro-icon">&#129387;</span>
+                    <span class="macro-value">@Model.ProteinasGramos.ToString("N0") g</span>
+                    <span class="macro-label">Proteínas</span>
+                </div>
+                <div class="macro-card">
+                    <span class="macro-icon">&#127807;</span>
+                    <span class="macro-value">@Model.CarbohidratosGramos.ToString("N0") g</span>
+                    <span class="macro-label">Carbohidratos</span>
+                </div>
+                <div class="macro-card">
+                    <span class="macro-icon">&#128167;</span>
+                    <span class="macro-value">@Model.GrasasGramos.ToString("N0") g</span>
+                    <span class="macro-label">Grasas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title-row">
+                <h3 class="card-title">Mi Progreso</h3>
+                <a asp-controller="Progreso" asp-action="Index" class="link-small">Ver más &#8250;</a>
+            </div>
+            <canvas id="chartCaloriasMini" height="120"></canvas>
+            <h4 class="list-title small">Distribución de Macronutrientes</h4>
+            <canvas id="chartMacrosMini" height="140"></canvas>
+        </div>
+    </div>
+
+    <!-- Columna Central: Resumen Diario de Calorías -->
+    <div class="dash-col dash-col-center">
+        <div class="card">
+            <h3 class="card-title">Resumen Diario de Calorías</h3>
+            <div class="dual-ring-row">
+                <div class="ring-block">
+                    <div class="ring" style="--pct:@Model.PorcentajeCompletado">
+                        <span>@Model.CaloriasConsumidas.ToString("N0")<br /><small>kcal</small></span>
+                    </div>
+                    <span class="ring-caption">Resumen Hoy</span>
+                </div>
+                <div class="ring-block">
+                    <div class="ring accent-blue" style="--pct:@Model.PorcentajeCompletado">
+                        <span>@Model.PorcentajeCompletado%</span>
+                    </div>
+                    <span class="ring-caption">Completado</span>
+                </div>
+            </div>
+
+            <div class="list-card flat">
+                <div class="list-row">
+                    <span>Desayuno</span>
+                    <span>@Model.CaloriasDesayuno kcal</span>
+                </div>
+                <div class="list-row">
+                    <span>Almuerzo</span>
+                    <span>@Model.CaloriasAlmuerzo kcal</span>
+                </div>
+                <div class="list-row">
+                    <span>Objetivo diario</span>
+                    <span>@Model.CaloriasObjetivo.ToString("N0") kcal</span>
+                </div>
+                <div class="list-row">
+                    <span>Restante</span>
+                    <span>@Model.CaloriasRestantes.ToString("N0") kcal</span>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>Consejo del día</strong>
+                <p>@Model.ConsejoDelDia</p>
+            </div>
+
+            <a asp-controller="Calorias" asp-action="Detalle" class="btn-primary full">Entendido</a>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Tu Objetivo Diario -->
+    <div class="dash-col dash-col-right">
+        <div class="card">
+            <h3 class="card-title">Tu Objetivo Diario</h3>
+            <div class="ring large center-ring" style="--pct:@Model.PorcentajeCompletado">
+                <span>@Model.PorcentajeCompletado%</span>
+            </div>
+            <p class="center-text"><strong>Completo</strong></p>
+
+            <div class="list-card flat">
+                <h4 class="list-title">Detalles</h4>
+                <div class="list-row">
+                    <span>Consumido</span>
+                    <span>@Model.CaloriasConsumidas.ToString("N0") kcal</span>
+                </div>
+                <div class="list-row">
+                    <span>Objetivo diario</span>
+                    <span>@Model.CaloriasObjetivo.ToString("N0") kcal</span>
+                </div>
+                <div class="list-row">
+                    <span>Restante</span>
+                    <span>@Model.CaloriasRestantes.ToString("N0") kcal</span>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>Consejo del día</strong>
+                <p>@Model.ConsejoDelDia</p>
+            </div>
+
+            <a asp-controller="Calorias" asp-action="Objetivo" class="btn-primary full">Entendido</a>
+        </div>
+    </div>
+</div>
+
+<div class="side-menu">
+    <div class="side-menu-header">
+        <span>NutriMind AI</span>
+        <button class="icon-btn" onclick="document.querySelector('.side-menu').classList.remove('open')">&times;</button>
+    </div>
+    <a asp-controller="Home" asp-action="Index">Inicio</a>
+    <a asp-controller="PlanAlimenticio" asp-action="Index">Plan Alimenticio</a>
+    <a asp-controller="Comida" asp-action="Index">Registrar Comida</a>
+    <a asp-controller="Progreso" asp-action="Index">Mi Progreso</a>
+    <a asp-controller="Recomendaciones" asp-action="Index">Recomendaciones IA</a>
+    <a asp-controller="Perfil" asp-action="Index">Mi Perfil</a>
+    <form asp-controller="Account" asp-action="Logout" method="post">
+        <button type="submit" class="side-menu-logout">Cerrar Sesión</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script>
+        const diasMini = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DiasMini));
+        const caloriasMini = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CaloriasPorDiaMini));
+
+        new Chart(document.getElementById('chartCaloriasMini'), {
+            type: 'bar',
+            data: { labels: diasMini, datasets: [{ data: caloriasMini, backgroundColor: '#8BC34A', borderRadius: 4 }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        new Chart(document.getElementById('chartMacrosMini'), {
+            type: 'pie',
+            data: {
+                labels: ['Desayuno', 'Almuerzo', 'Otros'],
+                datasets: [{
+                    data: [@Model.PorcentajeProteinas, @Model.PorcentajeCarbohidratos, @Model.PorcentajeGrasas],
+                    backgroundColor: ['#8BC34A', '#2196F3', '#F44336']
+                }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+    </script>
+}

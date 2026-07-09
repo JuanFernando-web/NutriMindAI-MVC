@@ -1,0 +1,107 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Registrarse";
+    ViewData["OcultarNav"] = true;
+}
+
+<div class="split-screen">
+    <div class="split-panel split-panel-brand">
+        <div class="brand-logo">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+                <path d="M50 10 C30 10 15 25 15 45 C15 60 25 70 35 75 L35 90 L65 90 L65 75 C75 70 85 60 85 45 C85 25 70 10 50 10 Z" fill="url(#g3)"/>
+                <defs>
+                    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#2E7D32"/>
+                        <stop offset="50%" stop-color="#4CAF50"/>
+                        <stop offset="50%" stop-color="#1E88E5"/>
+                        <stop offset="100%" stop-color="#1565C0"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <h1 class="brand-title">NutriMind <span class="brand-title-accent">AI</span></h1>
+        <p class="brand-subtitle">Crea tu cuenta y comienza hoy</p>
+    </div>
+
+    <div class="split-panel split-panel-form">
+        <div class="auth-form-wrap wide">
+            <h2 class="form-heading">Crear cuenta</h2>
+            <p class="muted">Completa tus datos para comenzar</p>
+
+            <form asp-controller="Account" asp-action="Register" method="post" class="auth-form">
+                <div asp-validation-summary="All" class="validation-summary"></div>
+
+                <div class="form-grid-2">
+                    <div>
+                        <div class="input-pill">
+                            <span class="input-icon">&#128100;</span>
+                            <input asp-for="Nombre" class="pill-input" placeholder="Nombre completo" />
+                        </div>
+                        <span asp-validation-for="Nombre" class="field-error"></span>
+                    </div>
+                    <div>
+                        <div class="input-pill">
+                            <span class="input-icon">&#127874;</span>
+                            <input asp-for="Edad" type="number" class="pill-input" placeholder="Edad" />
+                        </div>
+                        <span asp-validation-for="Edad" class="field-error"></span>
+                    </div>
+
+                    <div>
+                        <div class="input-pill">
+                            <span class="input-icon">&#9878;</span>
+                            <input asp-for="PesoKg" type="number" step="0.1" class="pill-input" placeholder="Peso (kg)" />
+                        </div>
+                        <span asp-validation-for="PesoKg" class="field-error"></span>
+                    </div>
+                    <div>
+                        <div class="input-pill">
+                            <span class="input-icon">&#127919;</span>
+                            <select asp-for="Objetivo" class="pill-input">
+                                <option>Bajar de peso</option>
+                                <option>Mantener peso</option>
+                                <option>Ganar masa muscular</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="input-pill">
+                            <span class="input-icon">&#9993;</span>
+                            <input asp-for="Email" class="pill-input" placeholder="Correo Electronico" />
+                        </div>
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+                    <div></div>
+
+                    <div>
+                        <div class="input-pill">
+                            <span class="input-icon">&#128274;</span>
+                            <input asp-for="Password" type="password" class="pill-input" placeholder="Contraseña" />
+                        </div>
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+                    <div>
+                        <div class="input-pill">
+                            <span class="input-icon">&#128274;</span>
+                            <input asp-for="ConfirmPassword" type="password" class="pill-input" placeholder="Confirmar contraseña" />
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary full">Registrarse</button>
+
+                <p class="switch-auth">
+                    ¿Ya tienes cuenta? <a asp-controller="Account" asp-action="Login">Iniciar Sesión</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+}

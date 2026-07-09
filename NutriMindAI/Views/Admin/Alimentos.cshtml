@@ -1,0 +1,66 @@
+@model List<Alimento>
+@{
+    ViewData["Title"] = "Catálogo de Alimentos";
+    ViewData["PageTitle"] = "Administración · Catálogo de Alimentos";
+    var busqueda = ViewBag.Busqueda as string;
+}
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert-success">@TempData["Mensaje"]</div>
+}
+
+<div class="admin-tabs">
+    <a asp-controller="Admin" asp-action="Usuarios" class="range-tab">Usuarios</a>
+    <span class="range-tab active">Catálogo de Alimentos</span>
+</div>
+
+<div class="admin-toolbar">
+    <form asp-action="Alimentos" method="get" class="search-form">
+        <div class="input-pill">
+            <span class="input-icon">&#128269;</span>
+            <input type="text" name="busqueda" class="pill-input" placeholder="Buscar alimento" value="@busqueda" />
+        </div>
+    </form>
+    <a asp-action="AlimentoCrear" class="btn-primary">+ Nuevo alimento</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Porción</th>
+                <th>Calorías</th>
+                <th>Proteínas</th>
+                <th>Carbohidratos</th>
+                <th>Grasas</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>@a.Nombre</td>
+                    <td>@a.Porcion</td>
+                    <td>@a.Calorias kcal</td>
+                    <td>@a.Proteinas g</td>
+                    <td>@a.Carbohidratos g</td>
+                    <td>@a.Grasas g</td>
+                    <td class="admin-actions-cell">
+                        <a asp-action="AlimentoEditar" asp-route-id="@a.Id" class="link-small">Editar</a>
+                        <form asp-action="AlimentoEliminar" asp-route-id="@a.Id" method="post" onsubmit="return confirm('¿Eliminar este alimento del catálogo global?');">
+                            <button type="submit" class="link-small link-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" class="muted center-text">No hay alimentos en el catálogo global.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
